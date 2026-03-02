@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gemini Chat — Modern UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="left-panel">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">G</div>
+        <div>
+          <h1>Gemini Chat</h1>
+          <p class="muted">Local demo • API key on server only</p>
+        </div>
+      </div>
+
+      <div class="convos">
+        <button id="newConvo" class="small-btn">+ New conversation</button>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+
+      <footer class="left-footer muted">
+        <div>Model:</div>
+        <select id="modelShort" class="compact-select">
+          <option>gemini-2.5-flash</option>
+        </select>
+      </footer>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="top-left">
+          <h2 id="title">Conversation</h2>
+        </div>
+        <div class="top-right">
+          <button id="btnClear" class="ghost">Clear</button>
+          <button id="btnSave" class="ghost">Save</button>
+        </div>
+      </header>
+
+      <section class="chat-window" id="chatWindow" aria-live="polite">
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <form id="composer" class="composer" onsubmit="return false;">
+        <div class="composer-left">
+          <textarea id="input" placeholder="Ask anything — press Enter to send" rows="1"></textarea>
+        </div>
+        <div class="composer-right">
+          <button id="sendBtn" class="primary">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <aside class="right-panel">
+      <div class="panel-section">
+        <label class="label">System prompt</label>
+        <textarea id="systemPrompt" rows="4">You are a helpful assistant. Answer concisely and politely.</textarea>
+      </div>
+
+      <div class="panel-section">
+        <label class="label">Model</label>
+        <select id="modelSelect">
+          <option>gemini-2.5-flash</option>
+        </select>
+      </div>
+
+      <div class="panel-section">
+        <label class="label">Upload files (text)</label>
+        <input id="fileInput" type="file" accept=".txt,.md,.json" multiple />
+        <div id="fileList" class="file-list"></div>
+      </div>
+
+      <div class="panel-section small muted">
+        Status: <span id="status">idle</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Modern UI chat client — posts to /chat
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('sendBtn');
+    const btnClear = document.getElementById('btnClear');
+    const btnSave = document.getElementById('btnSave');
+    const modelSelect = document.getElementById('modelSelect');
+    const systemPrompt = document.getElementById('systemPrompt');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const statusEl = document.getElementById('status');
+    const savedList = document.getElementById('savedList');
+    const newConvoBtn = document.getElementById('newConvo');
+
+    let convoHistory = [];
+    let savedConvos = {};
+  let currentConvoId = 'default';
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    function avatarFor(role) {
+      if (role === 'user') {
+        return `<div class="avatar user">U</div>`;
+      }
+      return `<div class="avatar bot">AI</div>`;
+    }
+
+    function appendMessage(role, text, opts = {}) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'message-row ' + (role === 'user' ? 'row-right' : 'row-left');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (role === 'user' ? 'bubble-user' : 'bubble-bot');
+
+      const meta = document.createElement('div');
+      meta.className = 'bubble-meta';
+      meta.innerHTML = `${role === 'user' ? 'You' : 'Assistant'} • <span class="time">${formatTime(opts.ts || Date.now())}</span>`;
+
+      const body = document.createElement('div');
+      body.className = 'bubble-body';
+      body.textContent = text;
+
+      bubble.appendChild(meta);
+      bubble.appendChild(body);
+
+      if (role === 'user') {
+        wrapper.innerHTML = avatarFor(role);
+        wrapper.appendChild(bubble);
+      } else {
+        wrapper.appendChild(bubble);
+        wrapper.innerHTML += avatarFor(role);
+      }
+
+      messagesEl.appendChild(wrapper);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // typing indicator
+    function showTyping() {
+      const el = document.createElement('div');
+      el.className = 'message-row row-left typing-row';
+      el.id = 'typingRow';
+      el.innerHTML = `<div class="bubble bubble-bot typing-bubble"><div class="bubble-meta">Assistant • <span class="time">${formatTime(Date.now())}</span></div><div class="bubble-body"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div><div class="avatar bot">AI</div>`;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    function removeTyping() {
+      const el = document.getElementById('typingRow');
+      if (el) el.remove();
+    }
+
+    // restore saved conversation if present
+    (function loadSaved() {
+      const saved = localStorage.getItem('modern_gemini_convos');
+      if (saved) {
+        try {
+          savedConvos = JSON.parse(saved);
+          renderSavedList();
+        } catch (e) { savedConvos = {}; }
+      }
+      const last = localStorage.getItem('modern_gemini_last');
+      if (last) {
+        const obj = JSON.parse(last);
+        currentConvoId = obj.convo_id || 'default';
+        convoHistory = obj.history || [];
+        convoHistory.forEach(m => appendMessage(m.role, m.content, {ts: m.ts}));
+      } else {
+        appendMessage('assistant', "Hi — I'm your assistant. Ask me anything!", {ts: Date.now()});
+      }
+    })();
+
+    function renderSavedList(){
+      savedList.innerHTML = '';
+      const keys = Object.keys(savedConvos).reverse();
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'saved-btn';
+        btn.textContent = k;
+        btn.onclick = () => {
+          convoHistory = savedConvos[k];
+          messagesEl.innerHTML = '';
+          convoHistory.forEach(m => appendMessage(m.role, m.content, {ts: m.ts}));
+          currentConvoId = k;
+        };
+        savedList.appendChild(btn);
+      });
+    }
+
+    fileInput.addEventListener('change', async (ev) => {
+      fileList.innerHTML = '';
+      const files = Array.from(ev.target.files || []);
+      for (const f of files) {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.textContent = f.name;
+        fileList.appendChild(item);
+        try {
+          const txt = await f.text();
+          convoHistory.push({role: 'context', content: `FILE ${f.name}: ${txt.slice(0,2000)}`, ts: Date.now()});
+          item.classList.add('file-added');
+        } catch (e) {
+          item.classList.add('file-error');
+          item.textContent = f.name + ' — error';
+        }
+      }
+    });
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      appendMessage('user', text, {ts: Date.now()});
+      convoHistory.push({role: 'user', content: text, ts: Date.now()});
+      inputEl.value = '';
+      setStatus('sending…');
+
+      // prepare prompt
+      const filesContext = convoHistory.filter(m => m.role === 'context').map(m => m.content).join('\n\n');
+      const payload = {
+        convo_id: currentConvoId || 'default',
+        message: text,
+        model: modelSelect.value,
+        system: systemPrompt.value || '',
+        files_context: filesContext
+      };
+
+      showTyping();
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          removeTyping();
+          appendMessage('assistant', `Server error: ${res.status} ${txt}`, {ts: Date.now()});
+          setStatus('error');
+          return;
+        }
+
+        const j = await res.json();
+        removeTyping();
+        const reply = j.reply || j.text || JSON.stringify(j);
+        appendMessage('assistant', reply, {ts: Date.now()});
+        convoHistory.push({role: 'assistant', content: reply, ts: Date.now()});
+        setStatus('idle');
+
+        // persist last session locally
+        localStorage.setItem('modern_gemini_last', JSON.stringify({convo_id: currentConvoId, history: convoHistory}));
+      } catch (err) {
+        removeTyping();
+        appendMessage('assistant', 'Network error: ' + err.message, {ts: Date.now()});
+        setStatus('offline');
+      }
+    }
+
+    function setStatus(s) {
+      statusEl.textContent = s;
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    btnClear.addEventListener('click', () => {
+      messagesEl.innerHTML = '';
+      convoHistory = [];
+      appendMessage('assistant', "Hi — I'm your assistant. Ask me anything!", {ts: Date.now()});
+      setStatus('idle');
+      localStorage.removeItem('modern_gemini_last');
+    });
+
+    btnSave.addEventListener('click', () => {
+      const id = currentConvoId || `conv-${Date.now()}`;
+      savedConvos[id] = convoHistory.slice();
+      localStorage.setItem('modern_gemini_convos', JSON.stringify(savedConvos));
+      renderSavedList();
+      setStatus('saved');
+      setTimeout(() => setStatus('idle'), 800);
+    });
+
+    newConvoBtn.addEventListener('click', () => {
+      currentConvoId = `conv-${Date.now()}`;
+      messagesEl.innerHTML = '';
+      convoHistory = [];
+      appendMessage('assistant', "New conversation started. Ask me anything!", {ts: Date.now()});
+    });
+  </script>
+</body>
+</html>
