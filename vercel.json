@@ -3,6 +3,7 @@
   "routes": [
     { "src": "^/$", "dest": "/api/index" },
     { "src": "^/style\\.css$", "dest": "/api/style" },
+    { "src": "^/chat-stream$", "dest": "/api/chat-stream" },
     { "src": "^/chat$", "dest": "/api/chat" },
     { "src": "^/health$", "dest": "/api/health" }
   ]

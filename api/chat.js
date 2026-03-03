@@ -9,6 +9,49 @@ function getTextFromGeminiResponse(data) {
     .trim();
 }
 
+function parseRetrySeconds(value) {
+  if (!value || typeof value !== 'string') return null;
+  const match = value.match(/([0-9]+(?:\.[0-9]+)?)s/i);
+  if (!match) return null;
+  return Math.max(1, Math.ceil(Number(match[1])));
+}
+
+function formatGeminiError(statusCode, payloadOrText) {
+  let parsed = null;
+  if (payloadOrText && typeof payloadOrText === 'object') {
+    parsed = payloadOrText;
+  } else if (typeof payloadOrText === 'string') {
+    try {
+      parsed = JSON.parse(payloadOrText);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  const rawMessage = parsed?.error?.message || (typeof payloadOrText === 'string' ? payloadOrText : 'Gemini API request failed');
+
+  const retryFromDetails = parsed?.error?.details
+    ?.find((item) => item?.['@type'] === 'type.googleapis.com/google.rpc.RetryInfo')
+    ?.retryDelay;
+
+  const retryFromMessageMatch = rawMessage.match(/retry in\s*([0-9]+(?:\.[0-9]+)?)s/i);
+  const retryFromMessage = retryFromMessageMatch ? `${retryFromMessageMatch[1]}s` : null;
+  const retrySeconds = parseRetrySeconds(retryFromDetails || retryFromMessage);
+
+  if (statusCode === 429) {
+    return {
+      error: 'Rate limit reached for Gemini API. Please retry in a moment.',
+      retry_after_seconds: retrySeconds || 60,
+      code: parsed?.error?.status || 'RESOURCE_EXHAUSTED'
+    };
+  }
+
+  return {
+    error: rawMessage || 'Gemini API request failed',
+    code: parsed?.error?.status || 'UNKNOWN_ERROR'
+  };
+}
+
 async function parseJsonBody(req) {
   if (req.body && typeof req.body === 'object') {
     return req.body;
@@ -88,8 +131,7 @@ export default async function handler(req, res) {
     const data = await geminiRes.json();
 
     if (!geminiRes.ok) {
-      const errMessage = data?.error?.message || 'Gemini API request failed';
-      return res.status(geminiRes.status).json({ error: errMessage, details: data });
+      return res.status(geminiRes.status).json(formatGeminiError(geminiRes.status, data));
     }
 
     const reply = getTextFromGeminiResponse(data) || 'No response text returned by model.';

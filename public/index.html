@@ -3,32 +3,148 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Gemini Chat — Modern UI</title>
+  <title>Gemini Chatbot — Modern UI</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="shell">
     <aside class="left-panel">
       <div class="brand">
-        <div class="logo" aria-hidden="true">G</div>
+        <div class="logo-wrap" id="logoWrap" aria-hidden="true">
+          <div class="logo-ring"></div>
+          <span class="orb orb-1"></span>
+          <span class="orb orb-2"></span>
+          <span class="orb orb-3"></span>
+          <div class="logo" id="gemLogo">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="38" height="38">
+            <defs>
+              <filter id="gem-glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="lgT" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9ecfff"/>
+                <stop offset="45%" stop-color="#5a9fff"/>
+                <stop offset="100%" stop-color="#3d6ef5"/>
+              </linearGradient>
+              <linearGradient id="lgL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2e55d0"/>
+                <stop offset="100%" stop-color="#162ea8"/>
+              </linearGradient>
+              <linearGradient id="lgR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1428a0"/>
+                <stop offset="100%" stop-color="#080f60"/>
+              </linearGradient>
+              <radialGradient id="lgGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4f8fff" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#4f8fff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <!-- Ambient halo -->
+            <ellipse cx="20" cy="20" rx="18" ry="18" fill="url(#lgGlow)"/>
+            <!-- Shadow -->
+            <ellipse cx="20" cy="37.5" rx="8" ry="1.5" fill="rgba(30,60,200,0.22)"/>
+            <!-- Top face -->
+            <polygon points="20,3 35,13 20,22 5,13" fill="url(#lgT)" filter="url(#gem-glow)"/>
+            <!-- Left face -->
+            <polygon points="5,13 20,22 20,37 5,28" fill="url(#lgL)"/>
+            <!-- Right face -->
+            <polygon points="20,22 35,13 35,28 20,37" fill="url(#lgR)"/>
+            <!-- Edge lines -->
+            <polyline points="5,13 20,3 35,13" stroke="rgba(200,230,255,0.7)" stroke-width="0.8" fill="none" stroke-linejoin="round"/>
+            <line x1="20" y1="22" x2="20" y2="37" stroke="rgba(100,150,255,0.35)" stroke-width="0.6"/>
+            <line x1="5" y1="13" x2="5" y2="28" stroke="rgba(80,130,220,0.25)" stroke-width="0.6"/>
+            <line x1="35" y1="13" x2="35" y2="28" stroke="rgba(30,60,160,0.25)" stroke-width="0.6"/>
+            <!-- Soft highlight blob on top face -->
+            <ellipse cx="14" cy="11" rx="5.5" ry="2.8" fill="rgba(255,255,255,0.28)" transform="rotate(-25 14 11)"/>
+            <!-- 4-point star sparkle -->
+            <g transform="translate(27,9)" opacity="0.92">
+              <line x1="0" y1="-4" x2="0" y2="4" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
+              <line x1="-4" y1="0" x2="4" y2="0" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
+              <line x1="-2.2" y1="-2.2" x2="2.2" y2="2.2" stroke="#fff" stroke-width="0.55" stroke-linecap="round"/>
+              <line x1="2.2" y1="-2.2" x2="-2.2" y2="2.2" stroke="#fff" stroke-width="0.55" stroke-linecap="round"/>
+            </g>
+            <!-- Small dot accent -->
+            <circle cx="11" cy="16" r="1" fill="rgba(255,255,255,0.45)"/>
+          </svg>
+          </div>
+        </div>
         <div>
-          <h1>Gemini Chat</h1>
-          <p class="muted">Local demo • API key on server only</p>
+          <h1>Gemini Chatbot</h1>
+
         </div>
       </div>
 
       <div class="convos">
-        <button id="newConvo" class="small-btn">+ New conversation</button>
+        <button id="newConvo" class="small-btn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New chat
+        </button>
+        <div class="chats-header"><span>Your chats</span></div>
         <div id="savedList" class="saved-list"></div>
       </div>
 
-      <footer class="left-footer muted">
-        <div>Model:</div>
-        <select id="modelShort" class="compact-select">
-          <option>gemini-2.5-flash</option>
-        </select>
+      <footer class="left-footer">
+        <button id="settingsBtn" class="settings-footer-btn" title="Settings & Help">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings &amp; Help</span>
+        </button>
       </footer>
     </aside>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" style="display:none">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Settings &amp; Help</h3>
+          <button id="settingsClose" class="icon-btn" title="Close">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+
+          <!-- Theme -->
+          <div class="modal-section-label">Theme</div>
+          <div class="modal-row">
+            <button id="themeLight" class="modal-option-btn active" data-theme="light">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              Light
+            </button>
+            <button id="themeDark" class="modal-option-btn" data-theme="dark">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              Dark
+            </button>
+          </div>
+
+          <!-- Streaming speed -->
+          <div class="modal-section-label" style="margin-top:16px">Streaming speed</div>
+          <select id="streamSpeed" class="modal-select">
+            <option value="1">Slow</option>
+            <option value="3" selected>Normal</option>
+            <option value="6">Fast</option>
+            <option value="999">Instant</option>
+          </select>
+
+          <div class="modal-divider"></div>
+
+          <!-- Help -->
+          <button class="modal-action-btn" onclick="window.open('https://ai.google.dev/gemini-api/docs','_blank')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Help &amp; Documentation
+          </button>
+
+          <!-- Send Feedback -->
+          <button class="modal-action-btn" onclick="window.open('mailto:feedback@example.com?subject=Gemini+Chat+Feedback','_blank')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Send Feedback
+          </button>
+
+        </div>
+      </div>
+    </div>
 
     <main class="main-panel">
       <header class="topbar">
@@ -47,68 +163,164 @@
 
       <form id="composer" class="composer" onsubmit="return false;">
         <div class="composer-left">
+          <button id="chooseFiles" class="icon-btn" type="button" title="Attach file">📎</button>
+          <button id="micBtn" class="icon-btn" type="button" title="Voice input"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg></button>
+          <!-- Tools dropdown -->
+          <div class="tools-wrap">
+            <button id="toolsBtn" class="icon-btn tools-toggle" type="button" title="Tools">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5H18l-3.75 2.7 1.5 4.5L12 12l-3.75 2.7 1.5-4.5L6 7.5h4.5Z"/><path d="M5 17l.75 2.25H8l-1.875 1.35.75 2.25L5 21.5l-1.875 1.35.75-2.25L2 19.25h2.25Z" opacity=".55"/><path d="M19 3l.6 1.8H21.5l-1.5 1.08.6 1.8L19 6.5l-1.5 1.18.6-1.8L16.5 4.8H19Z" opacity=".55"/></svg>
+            </button>
+            <div id="toolsMenu" class="tools-menu" style="display:none">
+              <button class="tools-item" id="toolCreateImage" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Create Image
+              </button>
+              <button class="tools-item" id="toolDeepSearch" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                Deep Search
+              </button>
+            </div>
+          </div>
           <textarea id="input" placeholder="Ask anything — press Enter to send" rows="1"></textarea>
         </div>
         <div class="composer-right">
           <button id="sendBtn" class="primary">Send</button>
         </div>
       </form>
+      <input id="fileInput" type="file" accept=".txt,.md,.json,.csv" multiple style="display:none" />
+      <input id="imageInput" type="file" accept="image/*" style="display:none" />
+      <div id="imagePreviewWrap" class="image-preview-wrap" style="display:none"></div>
+      <div id="deepSearchChip" class="deep-search-chip" style="display:none">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Deep Search ON
+        <button id="deepSearchChipClose" type="button">&times;</button>
+      </div>
+      <div id="fileList" class="file-list" style="padding:0 14px 10px"></div>
     </main>
 
-    <aside class="right-panel">
-      <div class="panel-section">
-        <label class="label">System prompt</label>
-        <textarea id="systemPrompt" rows="4">You are a helpful assistant. Answer concisely and politely.</textarea>
-      </div>
-
-      <div class="panel-section">
-        <label class="label">Model</label>
-        <select id="modelSelect">
-          <option>gemini-2.5-flash</option>
-        </select>
-      </div>
-
-      <div class="panel-section">
-        <label class="label">Upload files (text)</label>
-        <input id="fileInput" type="file" accept=".txt,.md,.json" multiple />
-        <div id="fileList" class="file-list"></div>
-      </div>
-
-      <div class="panel-section small muted">
-        Status: <span id="status">idle</span>
-      </div>
-    </aside>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
     // Modern UI chat client — posts to /chat
     const messagesEl = document.getElementById('messages');
+    const chatWindow = document.getElementById('chatWindow');
     const inputEl = document.getElementById('input');
     const sendBtn = document.getElementById('sendBtn');
     const btnClear = document.getElementById('btnClear');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsClose = document.getElementById('settingsClose');
+    const streamSpeedEl = document.getElementById('streamSpeed');
+
+    settingsBtn.addEventListener('click', () => settingsModal.style.display = 'flex');
+    settingsClose.addEventListener('click', () => settingsModal.style.display = 'none');
+    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.style.display = 'none'; });
+
+    let _streamChars = 3;
+    streamSpeedEl.addEventListener('change', () => { _streamChars = Number(streamSpeedEl.value); });
+
+    // Theme toggle buttons
+    const themeLightBtn = document.getElementById('themeLight');
+    const themeDarkBtn  = document.getElementById('themeDark');
+    function applyTheme(t) {
+      document.body.dataset.theme = t;
+      localStorage.setItem('gemini_theme', t);
+      themeLightBtn.classList.toggle('active', t === 'light');
+      themeDarkBtn.classList.toggle('active', t === 'dark');
+    }
+    themeLightBtn.addEventListener('click', () => applyTheme('light'));
+    themeDarkBtn.addEventListener('click',  () => applyTheme('dark'));
+    const savedTheme = localStorage.getItem('gemini_theme');
+    if (savedTheme) applyTheme(savedTheme);
     const btnSave = document.getElementById('btnSave');
     const modelSelect = document.getElementById('modelSelect');
-    const systemPrompt = document.getElementById('systemPrompt');
     const fileInput = document.getElementById('fileInput');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreviewWrap = document.getElementById('imagePreviewWrap');
     const fileList = document.getElementById('fileList');
+    const chooseFilesBtn = document.getElementById('chooseFiles');
     const statusEl = document.getElementById('status');
     const savedList = document.getElementById('savedList');
     const newConvoBtn = document.getElementById('newConvo');
 
+    let uploadedFilesContext = '';
+    let uploadedImageContext = '';
+
     let convoHistory = [];
     let savedConvos = {};
-  let currentConvoId = 'default';
+    let currentConvoId = 'default';
+
+    // Token-by-token animation queue
+    let _streamQueue = '';
+    let _streamRunning = false;
+    let _streamBody = null;
+    let _streamAccum = '';
+
+    function _tickStream() {
+      if (!_streamQueue.length) { _streamRunning = false; return; }
+      const take = Math.min(_streamChars || 3, _streamQueue.length);
+      _streamAccum += _streamQueue.slice(0, take);
+      _streamQueue = _streamQueue.slice(take);
+      if (_streamBody) {
+        _streamBody.textContent = _streamAccum;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+      setTimeout(_tickStream, 16);
+    }
+
+    function _pushToStream(text) {
+      _streamQueue += text;
+      if (!_streamRunning) { _streamRunning = true; _tickStream(); }
+    }
+
+    function _resetStream(bodyEl) {
+      _streamQueue = '';
+      _streamRunning = false;
+      _streamBody = bodyEl;
+      _streamAccum = '';
+    }
+
+    function _drainStream() {
+      return new Promise(resolve => {
+        function check() {
+          if (!_streamRunning && !_streamQueue.length) return resolve();
+          setTimeout(check, 16);
+        }
+        check();
+      });
+    }
+
+    function renderMarkdown(text) {
+      if (window.marked && typeof window.marked.parse === 'function') {
+        return window.marked.parse(text || '');
+      }
+      return (text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    }
 
     function formatTime(ts) {
       const d = new Date(ts);
       return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     }
 
+    const BOT_SVG = `<svg viewBox="0 0 24 24" fill="none" width="18" height="18" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="16" height="12" rx="3" fill="currentColor" opacity="0.9"/><rect x="10" y="4" width="4" height="4" rx="1" fill="currentColor"/><circle cx="9" cy="14" r="2" fill="white"/><circle cx="15" cy="14" r="2" fill="white"/><rect x="9" y="17" width="6" height="1.5" rx="0.75" fill="white"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="16" cy="8" r="1" fill="currentColor"/></svg>`;
+
     function avatarFor(role) {
       if (role === 'user') {
         return `<div class="avatar user">U</div>`;
       }
-      return `<div class="avatar bot">AI</div>`;
+      return `<div class="avatar bot">${BOT_SVG}</div>`;
+    }
+
+    function createAvatarEl(role) {
+      const avatar = document.createElement('div');
+      avatar.className = `avatar ${role === 'user' ? 'user' : 'bot'}`;
+      if (role === 'user') {
+        avatar.textContent = 'U';
+      } else {
+        avatar.innerHTML = BOT_SVG;
+      }
+      return avatar;
     }
 
     function appendMessage(role, text, opts = {}) {
@@ -130,15 +342,16 @@
       bubble.appendChild(body);
 
       if (role === 'user') {
-        wrapper.innerHTML = avatarFor(role);
+        wrapper.appendChild(createAvatarEl(role));
         wrapper.appendChild(bubble);
       } else {
         wrapper.appendChild(bubble);
-        wrapper.innerHTML += avatarFor(role);
+        wrapper.appendChild(createAvatarEl(role));
       }
 
       messagesEl.appendChild(wrapper);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      return body;
     }
 
     // typing indicator
@@ -146,9 +359,9 @@
       const el = document.createElement('div');
       el.className = 'message-row row-left typing-row';
       el.id = 'typingRow';
-      el.innerHTML = `<div class="bubble bubble-bot typing-bubble"><div class="bubble-meta">Assistant • <span class="time">${formatTime(Date.now())}</span></div><div class="bubble-body"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div><div class="avatar bot">AI</div>`;
+      el.innerHTML = `<div class="bubble bubble-bot typing-bubble"><div class="bubble-meta">Assistant • <span class="time">${formatTime(Date.now())}</span></div><div class="bubble-body"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div><div class="avatar bot">${BOT_SVG}</div>`;
       messagesEl.appendChild(el);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      chatWindow.scrollTop = chatWindow.scrollHeight;
     }
     function removeTyping() {
       const el = document.getElementById('typingRow');
@@ -171,29 +384,191 @@
         convoHistory = obj.history || [];
         convoHistory.forEach(m => appendMessage(m.role, m.content, {ts: m.ts}));
       } else {
-        appendMessage('assistant', "Hi — I'm your assistant. Ask me anything!", {ts: Date.now()});
+        appendMessage('assistant', "Hi 👋 I'm your Gemini assistant. Ask me anything.", {ts: Date.now()});
       }
     })();
 
-    function renderSavedList(){
+    function getConvoMeta(v) {
+      if (Array.isArray(v)) {
+        const first = v.find(m => m.role === 'user');
+        const raw   = first ? first.content : 'Chat';
+        return { title: raw.slice(0,42).replace(/\n/g,' ') + (raw.length > 42 ? '\u2026' : ''), ts: first?.ts || 0, messages: v };
+      }
+      return { title: v.title || 'Chat', ts: v.ts || 0, messages: v.messages || [] };
+    }
+
+    function autoSaveConvo() {
+      if (!convoHistory.length) return;
+      const firstUser = convoHistory.find(m => m.role === 'user');
+      const raw   = firstUser ? firstUser.content : 'Chat';
+      const title = raw.slice(0,42).replace(/\n/g,' ') + (raw.length > 42 ? '\u2026' : '');
+      const existing = savedConvos[currentConvoId];
+      savedConvos[currentConvoId] = {
+        title: (existing && !Array.isArray(existing) && existing.title) ? existing.title : title,
+        ts:    (existing && !Array.isArray(existing) && existing.ts)    ? existing.ts    : Date.now(),
+        messages: convoHistory.slice()
+      };
+      localStorage.setItem('modern_gemini_convos', JSON.stringify(savedConvos));
+      renderSavedList();
+    }
+
+    function renderSavedList() {
       savedList.innerHTML = '';
-      const keys = Object.keys(savedConvos).reverse();
-      keys.forEach(k => {
-        const btn = document.createElement('button');
-        btn.className = 'saved-btn';
-        btn.textContent = k;
-        btn.onclick = () => {
-          convoHistory = savedConvos[k];
-          messagesEl.innerHTML = '';
-          convoHistory.forEach(m => appendMessage(m.role, m.content, {ts: m.ts}));
-          currentConvoId = k;
-        };
-        savedList.appendChild(btn);
+      const entries = Object.entries(savedConvos)
+        .filter(([k]) => k !== 'default')
+        .map(([k, v]) => ({ id: k, ...getConvoMeta(v) }))
+        .sort((a, b) => b.ts - a.ts);
+
+      if (!entries.length) {
+        savedList.innerHTML = '<div class="no-chats">No chats yet</div>';
+        return;
+      }
+
+      const sod  = new Date(); sod.setHours(0,0,0,0);
+      const tod  = sod.getTime();
+      const yest = tod - 86400000;
+      const week = tod - 6 * 86400000;
+
+      const groups = [
+        { label: 'Today',     filter: e => e.ts >= tod },
+        { label: 'Yesterday', filter: e => e.ts >= yest  && e.ts < tod },
+        { label: 'This Week', filter: e => e.ts >= week  && e.ts < yest },
+        { label: 'Older',     filter: e => e.ts <  week },
+      ];
+
+      groups.forEach(g => {
+        const items = entries.filter(g.filter);
+        if (!items.length) return;
+        const grpEl = document.createElement('div');
+        grpEl.className = 'chat-group-label';
+        grpEl.textContent = g.label;
+        savedList.appendChild(grpEl);
+        items.forEach(entry => {
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (entry.id === currentConvoId ? ' chat-item-active' : '');
+          const titleEl = document.createElement('span');
+          titleEl.className = 'chat-item-title';
+          titleEl.textContent = entry.title;
+          const del = document.createElement('button');
+          del.className = 'chat-item-delete';
+          del.title = 'Delete';
+          del.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          del.addEventListener('click', e => {
+            e.stopPropagation();
+            delete savedConvos[entry.id];
+            localStorage.setItem('modern_gemini_convos', JSON.stringify(savedConvos));
+            if (currentConvoId === entry.id) {
+              currentConvoId = `conv-${Date.now()}`;
+              messagesEl.innerHTML = '';
+              convoHistory = [];
+              appendMessage('assistant', "Hi \uD83D\uDC4B I'm your Gemini assistant. Ask me anything.", {ts: Date.now()});
+            }
+            renderSavedList();
+          });
+          item.appendChild(titleEl);
+          item.appendChild(del);
+          item.addEventListener('click', () => {
+            const data  = savedConvos[entry.id];
+            const meta  = getConvoMeta(data);
+            convoHistory = meta.messages;
+            currentConvoId = entry.id;
+            messagesEl.innerHTML = '';
+            convoHistory.forEach(m => { if (m.role==='user'||m.role==='assistant') appendMessage(m.role, m.content, {ts: m.ts, markdown: m.role==='assistant'}); });
+            localStorage.setItem('modern_gemini_last', JSON.stringify({convo_id: currentConvoId, history: convoHistory}));
+            renderSavedList();
+          });
+          savedList.appendChild(item);
+        });
       });
+    }
+
+    chooseFilesBtn.addEventListener('click', () => fileInput.click());
+
+    // Share button
+    document.getElementById('btnShare').addEventListener('click', () => {
+      const text = [...document.querySelectorAll('.bubble-body')].map(el => el.innerText).join('\n---\n');
+      if (navigator.share) {
+        navigator.share({ title: 'Gemini Chatbot', text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => alert('Chat copied to clipboard!'));
+      }
+    });
+
+    // Login button
+    document.getElementById('btnLogin').addEventListener('click', () => {
+      alert('Login / account management coming soon!');
+    });
+
+    // Tools dropdown
+    const toolsBtn   = document.getElementById('toolsBtn');
+    const toolsMenu  = document.getElementById('toolsMenu');
+    toolsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = toolsMenu.style.display === 'flex';
+      toolsMenu.style.display = open ? 'none' : 'flex';
+      toolsBtn.classList.toggle('active', !open);
+    });
+    document.addEventListener('click', () => { toolsMenu.style.display = 'none'; toolsBtn.classList.remove('active'); });
+    toolsMenu.addEventListener('click', e => e.stopPropagation());
+
+    document.getElementById('toolCreateImage').addEventListener('click', () => {
+      toolsMenu.style.display = 'none';
+      imageInput.click();
+    });
+
+    let deepSearchActive = false;
+    const deepSearchChip = document.getElementById('deepSearchChip');
+    document.getElementById('toolDeepSearch').addEventListener('click', () => {
+      toolsMenu.style.display = 'none';
+      deepSearchActive = !deepSearchActive;
+      deepSearchChip.style.display = deepSearchActive ? 'flex' : 'none';
+      document.getElementById('toolDeepSearch').classList.toggle('tools-item-active', deepSearchActive);
+    });
+    document.getElementById('deepSearchChipClose').addEventListener('click', () => {
+      deepSearchActive = false;
+      deepSearchChip.style.display = 'none';
+      document.getElementById('toolDeepSearch').classList.remove('tools-item-active');
+    });
+
+    // Mic / voice input
+    const micBtn = document.getElementById('micBtn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      let recognizing = false;
+      let savedText = '';
+
+      recognition.onstart = () => { recognizing = true; micBtn.classList.add('recording'); };
+      recognition.onend   = () => { recognizing = false; micBtn.classList.remove('recording'); };
+      recognition.onerror = () => { recognizing = false; micBtn.classList.remove('recording'); };
+
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) savedText += t;
+          else interim = t;
+        }
+        inputEl.value = savedText + interim;
+      };
+
+      micBtn.addEventListener('click', () => {
+        if (recognizing) { recognition.stop(); return; }
+        savedText = inputEl.value;
+        recognition.start();
+      });
+    } else {
+      micBtn.title = 'Voice input not supported in this browser';
+      micBtn.style.opacity = '0.4';
+      micBtn.style.cursor = 'not-allowed';
     }
 
     fileInput.addEventListener('change', async (ev) => {
       fileList.innerHTML = '';
+      uploadedFilesContext = '';
       const files = Array.from(ev.target.files || []);
       for (const f of files) {
         const item = document.createElement('div');
@@ -202,13 +577,46 @@
         fileList.appendChild(item);
         try {
           const txt = await f.text();
-          convoHistory.push({role: 'context', content: `FILE ${f.name}: ${txt.slice(0,2000)}`, ts: Date.now()});
+          uploadedFilesContext += `FILE ${f.name}:\n${txt.slice(0, 2000)}\n\n`;
           item.classList.add('file-added');
         } catch (e) {
           item.classList.add('file-error');
           item.textContent = f.name + ' — error';
         }
       }
+    });
+
+    imageInput.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        uploadedImageContext = `User attached image: ${file.name} (${(file.size/1024).toFixed(1)} KB). Describe or analyze it if asked.`;
+        imagePreviewWrap.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'image-preview-item';
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.className = 'image-thumb';
+        const label = document.createElement('span');
+        label.textContent = file.name;
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = '×';
+        removeBtn.className = 'image-preview-remove';
+        removeBtn.onclick = () => {
+          uploadedImageContext = '';
+          imagePreviewWrap.style.display = 'none';
+          imagePreviewWrap.innerHTML = '';
+          imageInput.value = '';
+        };
+        wrap.appendChild(img);
+        wrap.appendChild(label);
+        wrap.appendChild(removeBtn);
+        imagePreviewWrap.appendChild(wrap);
+        imagePreviewWrap.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
     });
 
     async function sendMessage() {
@@ -219,19 +627,26 @@
       inputEl.value = '';
       setStatus('sending…');
 
-      // prepare prompt
-      const filesContext = convoHistory.filter(m => m.role === 'context').map(m => m.content).join('\n\n');
+      const finalMessage = deepSearchActive
+        ? `Please provide a comprehensive, detailed, well-structured answer with headings, bullet points, examples, and key facts where relevant:\n\n${text}`
+        : text;
+
+      const combinedContext = [uploadedFilesContext, uploadedImageContext].filter(Boolean).join('\n');
       const payload = {
         convo_id: currentConvoId || 'default',
-        message: text,
-        model: modelSelect.value,
-        system: systemPrompt.value || '',
-        files_context: filesContext
+        message: finalMessage,
+        model: modelSelect ? modelSelect.value : 'gemini-2.5-flash',
+        system: 'You are a helpful assistant. Be concise, clear, and friendly. Use markdown when helpful.',
+        files_context: combinedContext
       };
+
+      uploadedImageContext = '';
+      imagePreviewWrap.style.display = 'none';
+      imagePreviewWrap.innerHTML = '';
 
       showTyping();
       try {
-        const res = await fetch('/chat', {
+        const res = await fetch('/chat-stream', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload)
@@ -239,21 +654,61 @@
 
         if (!res.ok) {
           const txt = await res.text();
+          let parsed = null;
+          try {
+            parsed = JSON.parse(txt);
+          } catch {
+            parsed = null;
+          }
+
+          const retrySeconds = parsed?.retry_after_seconds;
+          const friendly = retrySeconds
+            ? `Rate limit reached. Please retry in ${retrySeconds}s.`
+            : (parsed?.error || `Server error: ${res.status}`);
+
           removeTyping();
-          appendMessage('assistant', `Server error: ${res.status} ${txt}`, {ts: Date.now()});
+          appendMessage('assistant', friendly, {ts: Date.now()});
           setStatus('error');
           return;
         }
 
-        const j = await res.json();
+        if (!res.body) {
+          removeTyping();
+          appendMessage('assistant', 'Streaming is not available in this browser.', {ts: Date.now()});
+          setStatus('error');
+          return;
+        }
+
         removeTyping();
-        const reply = j.reply || j.text || JSON.stringify(j);
-        appendMessage('assistant', reply, {ts: Date.now()});
+        const assistantBody = appendMessage('assistant', '', {ts: Date.now()});
+        assistantBody.classList.add('streaming');
+        _resetStream(assistantBody);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        let reply = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          reply += chunk;
+          _pushToStream(chunk);
+        }
+
+        // Wait for animation to finish, then render markdown
+        await _drainStream();
+        assistantBody.classList.remove('streaming');
+        if (!reply.trim()) {
+          reply = 'No response text returned by model.';
+        }
+        assistantBody.innerHTML = renderMarkdown(reply);
+
         convoHistory.push({role: 'assistant', content: reply, ts: Date.now()});
         setStatus('idle');
 
-        // persist last session locally
+        // persist last session + auto-save to history
         localStorage.setItem('modern_gemini_last', JSON.stringify({convo_id: currentConvoId, history: convoHistory}));
+        autoSaveConvo();
       } catch (err) {
         removeTyping();
         appendMessage('assistant', 'Network error: ' + err.message, {ts: Date.now()});
@@ -262,7 +717,7 @@
     }
 
     function setStatus(s) {
-      statusEl.textContent = s;
+      if (statusEl) statusEl.textContent = s;
     }
 
     sendBtn.addEventListener('click', sendMessage);
@@ -276,26 +731,66 @@
     btnClear.addEventListener('click', () => {
       messagesEl.innerHTML = '';
       convoHistory = [];
-      appendMessage('assistant', "Hi — I'm your assistant. Ask me anything!", {ts: Date.now()});
+      appendMessage('assistant', "Hi 👋 I'm your Gemini assistant. Ask me anything.", {ts: Date.now()});
       setStatus('idle');
       localStorage.removeItem('modern_gemini_last');
     });
 
     btnSave.addEventListener('click', () => {
-      const id = currentConvoId || `conv-${Date.now()}`;
-      savedConvos[id] = convoHistory.slice();
-      localStorage.setItem('modern_gemini_convos', JSON.stringify(savedConvos));
-      renderSavedList();
+      autoSaveConvo();
       setStatus('saved');
       setTimeout(() => setStatus('idle'), 800);
     });
 
     newConvoBtn.addEventListener('click', () => {
+      if (convoHistory.length) {
+        if (currentConvoId === 'default') currentConvoId = `conv-${Date.now()}`;
+        autoSaveConvo();
+      }
       currentConvoId = `conv-${Date.now()}`;
       messagesEl.innerHTML = '';
       convoHistory = [];
-      appendMessage('assistant', "New conversation started. Ask me anything!", {ts: Date.now()});
+      appendMessage('assistant', "Hi 👋 I'm your Gemini assistant. Ask me anything.", {ts: Date.now()});
+      renderSavedList();
     });
+
+    // ── Interactive logo: cursor-reactive 3D tilt + proximity glow ──
+    (function() {
+      const logoWrap = document.getElementById('logoWrap');
+      const gemLogo  = document.getElementById('gemLogo');
+      const orbs     = document.querySelectorAll('.orb');
+      if (!logoWrap || !gemLogo) return;
+      let raf;
+      document.addEventListener('mousemove', (e) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const rect  = logoWrap.getBoundingClientRect();
+          const cx    = rect.left + rect.width  / 2;
+          const cy    = rect.top  + rect.height / 2;
+          const dx    = e.clientX - cx;
+          const dy    = e.clientY - cy;
+          const dist  = Math.sqrt(dx * dx + dy * dy);
+          const maxT  = 30;
+          const tx    = (-dy / (window.innerHeight / 2)) * maxT;
+          const ty    = ( dx / (window.innerWidth  / 2)) * maxT;
+          gemLogo.style.transform = `perspective(200px) rotateX(${tx}deg) rotateY(${ty}deg) scale(1.04)`;
+          const prox  = Math.max(0, 1 - dist / 380);
+          const blur  = 8  + prox * 20;
+          const alpha = 0.45 + prox * 0.55;
+          gemLogo.style.filter = `drop-shadow(0 2px ${blur}px rgba(70,130,255,${alpha})) drop-shadow(0 0 ${prox * 26}px rgba(120,190,255,${prox * 0.65}))`;
+          const speed = Math.max(0.3, 1 - prox * 0.7);
+          orbs.forEach((o, i) => {
+            const base = [3.2, 4.6, 2.4][i];
+            o.style.animationDuration = `${base * speed}s`;
+          });
+        });
+      });
+      document.addEventListener('mouseleave', () => {
+        gemLogo.style.transform = '';
+        gemLogo.style.filter = 'drop-shadow(0 3px 10px rgba(60,110,255,0.55))';
+        orbs.forEach(o => { o.style.animationDuration = ''; });
+      });
+    })();
   </script>
 </body>
 </html>
